@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Lead {
+  id                  String   @id @default(cuid())
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+  customerName        String
+  customerContact     String   @default("")
+  sourceType          String   @default("OTHER")
+  sourceLabel         String   @default("")
+  title               String
+  rawMessage          String   @default("")
+  normalizedSummary   String   @default("")
+  requestedServiceType String  @default("")
+  urgency             String   @default("MEDIUM")
+  budgetSignal        String   @default("UNKNOWN")
+  locationText        String   @default("")
+  status              String   @default("NEW")
+  estimatedValue      Float?
+  followUpDate        DateTime?
+  aiDraftReply        String   @default("")
+  notes               String   @default("")
+
+  jobs                Job[]
+}
+
+model Job {
+  id            String    @id @default(cuid())
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  leadId        String?
+  lead          Lead?     @relation(fields: [leadId], references: [id])
+  title         String
+  serviceType   String    @default("")
+  customerName  String
+  locationText  String    @default("")
+  status        String    @default("QUOTED")
+  quotedAmount  Float?
+  finalAmount   Float?
+  scheduledDate DateTime?
+  completedDate DateTime?
+  notes         String    @default("")
+}
+
+model ActivityLog {
+  id          String   @id @default(cuid())
+  createdAt   DateTime @default(now())
+  entityType  String
+  entityId    String
+  actionType  String
+  description String
+}
+
+model Settings {
+  id                  String @id @default("default")
+  businessName        String @default("My Business")
+  defaultReplyTone    String @default("friendly")
+  defaultFollowUpDays Int    @default(3)
+  currencySymbol      String @default("$")
+  theme               String @default("light")
+}

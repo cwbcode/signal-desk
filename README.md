@@ -1,36 +1,56 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SignalDesk
+
+SignalDesk is a phone-first, mobile-responsive web app for independent workers and tiny service businesses. It helps a solo operator turn messy inbound work opportunities into organized leads, drafted quotes, tracked jobs, and simple business insight.
+
+This is NOT a full CRM, not a social inbox aggregator, not invoicing software, and not a giant AI platform. It's a realistic, coherent MVP foundation designed for practical daily use.
+
+## Stack
+- **Framework**: Next.js (App Router)
+- **Language**: TypeScript
+- **Styling**: Tailwind CSS
+- **Database**: Prisma + SQLite (using Prisma 7 and Better-SQLite3 adapter)
+- **Validation**: Zod (all inputs and data mutations)
+- **Architecture**: Domain models, schemas, services, server actions, UI components, and App Router pages.
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install Dependencies
+```bash
+npm install
+```
 
+### 2. Setup the Database
+Run the setup script which will apply Prisma migrations and seed the database with realistic sample data:
+```bash
+npm run db:setup
+```
+
+*(Note: The database runs on SQLite locally for ease of development but is configured to be easily swappable to PostgreSQL. The DB file is saved as `dev.db` at the project root.)*
+
+### 3. Run the Development Server
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. **Dashboard Overview**: A quick view of new leads, follow-ups needed, active jobs, unpaid jobs, and a timeline of recent activity.
+2. **Lead Management**: 
+   - Capture leads with details (source, urgency, budget signal, raw message).
+   - "Mock AI" utilities that generate helpful summaries and draft replies.
+   - Status tracking from "New" to "Quote Drafted" to either Won/Lost/Archived.
+   - Assign follow-up dates.
+3. **Job Tracking**:
+   - Convert a won lead directly into a job.
+   - Track job progress (Quoted, Scheduled, In Progress, Completed, Unpaid, Paid).
+   - Track quoted vs. final amounts.
+4. **Insights**:
+   - Dynamic charts and patterns evaluating win rates, busiest lead sources, and most requested services over time.
 
-## Learn More
+## Design Philosophy
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Phone-first**: The interface features a bottom navigation bar on mobile devices and a sidebar on desktop.
+- **Layered Architecture**: Clear separation of concern between `actions` (server actions), `services` (business logic), `schemas` (validation), and UI.
+- **No-Hype**: Real-world functionality for service businesses without over-engineered platform fluff. 
