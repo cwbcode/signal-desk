@@ -29,6 +29,6 @@ export function CardHeader({ children, className = '' }: { children: React.React
   );
 }
 
-export function CardTitle({ children }: { children: React.ReactNode }) {
-  return <h3 className="text-sm font-semibold text-slate-800">{children}</h3>;
+export function CardTitle({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <h3 className={`text-sm font-semibold text-slate-800 ${className}`}>{children}</h3>;
 }

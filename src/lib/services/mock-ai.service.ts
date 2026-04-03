@@ -18,31 +18,7 @@ interface LeadInput {
   estimatedValue?: number | null;
 }
 
-/**
- * Generates a structured summary from a lead's raw message and metadata.
- * In production, this would call an LLM with a summarization prompt.
- */
-export function generateLeadSummary(lead: LeadInput): string {
-  const parts: string[] = [];
 
-  parts.push(`• Requested Work: ${lead.requestedServiceType || 'Not specified'}`);
-  parts.push(`• Location: ${lead.locationText || 'Not specified'}`);
-  if (lead.estimatedValue) {
-    parts.push(`• Estimated Value: $${lead.estimatedValue.toLocaleString()}`);
-  }
-
-  const urgencyStr = lead.urgency === 'ASAP' ? 'Immediate' : (lead.urgency === 'HIGH' ? 'High Priority' : 'Standard');
-  parts.push(`• Urgency: ${urgencyStr}`);
-
-  const budgetStr = lead.budgetSignal === 'HIGH' ? 'Flexible' : (lead.budgetSignal === 'LOW' ? 'Strict/Conscious' : 'Unknown');
-  parts.push(`• Budget: ${budgetStr}`);
-
-  if (lead.rawMessage) {
-    parts.push(`\n**Special Conditions & Context**:\n${lead.rawMessage}`);
-  }
-
-  return parts.join('\n');
-}
 
 /**
  * Generates a polite, professional draft reply to a lead.

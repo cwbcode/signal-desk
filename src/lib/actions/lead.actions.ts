@@ -3,7 +3,8 @@
 import { revalidatePath } from 'next/cache';
 import { createLeadSchema, updateLeadSchema } from '@/lib/schemas';
 import * as leadService from '@/lib/services/lead.service';
-import { generateLeadSummary, generateDraftReply } from '@/lib/services/mock-ai.service';
+import { generateDraftReply } from '@/lib/services/mock-ai.service';
+import { generateLeadInsight } from '@/lib/services/openrouter.service';
 import { logActivity } from '@/lib/services/activity.service';
 import type { ActionResult } from '@/lib/types';
 
@@ -91,8 +92,17 @@ export async function generateSummaryAction(id: string): Promise<ActionResult<st
     const lead = await leadService.getLeadById(id);
     if (!lead) return { success: false, error: 'Lead not found' };
 
-    const summary = generateLeadSummary(lead);
-    await leadService.updateLead(id, { normalizedSummary: summary });
+    const insight = await generateLeadInsight({
+      title: lead.title,
+      customerName: lead.customerName || 'Unknown',
+      requestedServiceType: lead.requestedServiceType || 'Not specified',
+      locationText: lead.locationText || 'Not specified',
+      estimatedValue: lead.estimatedValue,
+      rawMessage: lead.rawMessage || 'No specific message',
+    });
+
+    const summaryJsonStr = JSON.stringify(insight);
+    await leadService.updateLead(id, { normalizedSummary: summaryJsonStr });
 
     await logActivity({
       entityType: 'LEAD',
@@ -102,7 +112,7 @@ export async function generateSummaryAction(id: string): Promise<ActionResult<st
     });
 
     revalidatePath(`/leads/${id}`);
-    return { success: true, data: summary };
+    return { success: true, data: summaryJsonStr };
   } catch (e) {
     return { success: false, error: (e as Error).message };
   }
